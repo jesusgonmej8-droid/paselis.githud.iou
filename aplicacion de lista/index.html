@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistencia 3D</title>
+  <link rel="stylesheet" href="staly.css" />
+</head>
+<body>
+  <main class="contenedor">
+    <h1>Asistencia 3D</h1>
+
+    <section class="panel nav-vistas">
+      <button id="btnVistaProfesor" type="button" class="btn-vista activo">Profesora</button>
+      <button id="btnVistaAlumno" type="button" class="btn-vista">Alumno</button>
+      <p id="estadoConexion" class="aviso"></p>
+    </section>
+
+    <section id="vistaProfesor">
+      <section id="loginPanel" class="panel">
+        <h2>Acceso Profesora</h2>
+        <div class="linea-login">
+          <input id="loginUsuario" type="text" placeholder="Usuario" />
+          <input id="loginClave" type="password" placeholder="Clave" />
+          <button id="loginBtn" type="button">Entrar</button>
+          <button id="logoutBtn" type="button" class="btn-mid">Salir</button>
+        </div>
+        <p id="loginAviso" class="aviso"></p>
+      </section>
+
+      <div id="panelProfesor" class="oculto">
+        <section class="panel">
+          <h2>Configuracion</h2>
+          <div class="grid-meta">
+            <label>Escuela<input id="escuelaInput" type="text" /></label>
+            <label>Docente<input id="docenteInput" type="text" /></label>
+            <label>Grupo<input id="grupoInput" type="text" /></label>
+            <label>Seleccionar grupo
+              <select id="grupoSelect"></select>
+            </label>
+            <label>Nuevo grupo<input id="nuevoGrupoInput" type="text" placeholder="Ejemplo: 3E" /></label>
+            <button id="crearGrupoBtn" type="button">Crear grupo</button>
+            <label>Inicio QR<input id="inicioInput" type="time" /></label>
+            <label>Fin QR<input id="finInput" type="time" /></label>
+            <label>Fin retardo<input id="retardoInput" type="time" /></label>
+            <label>Vence link (min)<input id="ttlInput" type="number" min="1" max="180" value="20" /></label>
+            <button id="guardarConfigBtn" type="button">Guardar configuracion</button>
+          </div>
+          <p id="profAviso" class="aviso"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Seguridad Profesora</h2>
+          <div class="linea">
+            <input id="authUserInput" type="text" placeholder="Nuevo usuario" />
+            <input id="authPassInput" type="password" placeholder="Nueva clave" />
+            <button id="authSaveBtn" type="button">Guardar credenciales</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Respaldo y Sistema</h2>
+          <div class="linea">
+            <button id="exportJsonBtn" type="button" class="btn-mid">Exportar respaldo JSON</button>
+            <button id="importJsonBtn" type="button" class="btn-mid">Restaurar respaldo JSON</button>
+            <button id="resetAppBtn" type="button" class="btn-danger">Reiniciar app</button>
+          </div>
+          <input id="importJsonInput" type="file" accept="application/json" class="oculto" />
+          <p class="meta-linea">Ultimo guardado: <strong id="ultimaActualizacion">-</strong></p>
+        </section>
+
+        <section class="panel agregar">
+          <h2>Agregar Alumno</h2>
+          <div class="linea">
+            <input id="alumnoInput" type="text" placeholder="Nombre completo" />
+            <button id="agregarAlumnoBtn" type="button">Agregar</button>
+          </div>
+        </section>
+
+        <section class="panel resumen">
+          <button id="btnFiltroTotal" type="button" class="btn-resumen activo">Total: <strong id="profTotal">0</strong></button>
+          <button id="btnFiltroPresentes" type="button" class="btn-resumen">Presentes: <strong id="profPresentes">0</strong></button>
+          <button id="btnFiltroRetardos" type="button" class="btn-resumen">Retardos: <strong id="profRetardos">0</strong></button>
+          <button id="btnFiltroFaltas" type="button" class="btn-resumen">Faltas: <strong id="profFaltas">0</strong></button>
+          <button id="btnFiltroJustificados" type="button" class="btn-resumen">Justificados: <strong id="profJustificados">0</strong></button>
+        </section>
+
+        <section class="panel">
+          <h2>Buscar Alumno</h2>
+          <input id="buscarAlumnoInput" type="text" placeholder="Buscar por nombre, codigo o id" />
+        </section>
+
+        <ul id="profLista" aria-label="Lista editable de alumnos"></ul>
+
+        <section class="panel">
+          <h2>Historial Diario</h2>
+          <div class="linea">
+            <input id="historialFechaInput" type="date" />
+            <button id="verHistorialBtn" type="button">Ver historial</button>
+            <button id="exportCsvBtn" type="button" class="btn-mid">Exportar CSV</button>
+            <button id="exportPdfBtn" type="button" class="btn-mid">Exportar PDF</button>
+          </div>
+          <div class="tabla-wrap">
+            <table id="historialTabla">
+              <thead>
+                <tr>
+                  <th>Alumno</th>
+                  <th>Codigo</th>
+                  <th>Estado</th>
+                  <th>Justificacion</th>
+                  <th>Nota</th>
+                  <th>Registro</th>
+                </tr>
+              </thead>
+              <tbody id="historialBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Reporte Mensual</h2>
+          <div class="linea">
+            <input id="reporteMesInput" type="month" />
+            <button id="verReporteBtn" type="button">Ver reporte</button>
+          </div>
+          <div class="tabla-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alumno</th>
+                  <th>Codigo</th>
+                  <th>Presente</th>
+                  <th>Retardo</th>
+                  <th>Falta</th>
+                  <th>Justificado</th>
+                  <th>% Asistencia</th>
+                </tr>
+              </thead>
+              <tbody id="reporteBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="vistaAlumno" class="oculto">
+      <section class="panel datos">
+        <p><strong>Escuela:</strong> <span id="escuela"></span></p>
+        <p><strong>Docente:</strong> <span id="docente"></span></p>
+        <p><strong>Grupo:</strong> <span id="grupo"></span></p>
+        <p><strong>Horario QR:</strong> <span id="horarioQr"></span></p>
+        <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+      </section>
+
+      <section class="panel resumen" aria-live="polite">
+        <p>Mis presencias: <strong id="misPresencias">0</strong></p>
+        <p>Mis retardos: <strong id="misRetardos">0</strong></p>
+        <p>Mis faltas: <strong id="misFaltas">0</strong></p>
+        <p>Mis justificados: <strong id="misJustificados">0</strong></p>
+      </section>
+
+      <p id="avisoRegistro" class="aviso"></p>
+
+      <section id="alumnoPanel" class="panel alumno-panel">
+        <div class="info">
+          <span id="alumnoNombre" class="nombre"></span>
+          <span id="alumnoCodigo" class="codigo"></span>
+          <span id="alumnoEstado" class="estado ausente">Sin estado</span>
+          <span id="alumnoFalta" class="codigo"></span>
+          <span id="alumnoJustificacion" class="justificacion"></span>
+          <span id="alumnoNota" class="justificacion"></span>
+          <span id="alumnoRegistro" class="registro"></span>
+        </div>
+        <div class="acciones">
+          <img id="alumnoQr" class="qr-img" alt="QR de mi asistencia" />
+          <a id="alumnoLink" class="enlace" href="#" target="_blank" rel="noopener">Mi link de asistencia</a>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-database-compat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
